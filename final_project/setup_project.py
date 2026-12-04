@@ -6,14 +6,14 @@ What it does, in this order (each step says whether it worked, and what to do if
 
   1. checks that final_project/ sits inside your git repository
   2. moves the repository-wide settings to the root of the repository: .pre-commit-config.yaml (the hooks),
-     pyproject.toml (black and pytest), .vscode/ (format on save), .github/workflows/ (the check on GitHub)
+     pyproject.toml (black), .vscode/ (format on save), .github/workflows/ (the check on GitHub)
   3. creates the conda environment compmacro-project from environment.yml (or updates it)
   4. installs the pre-commit hook, so that every commit is formatted
-  5. runs run_all.py and the smoke test once: if both pass, everything works
+  5. runs run_all.py once: if it runs, everything works
 
 Running it again is harmless: what is already done is skipped. Options:
     --skip-env   do not create or update the conda environment (use the Python you started this with)
-    --skip-run   do not run run_all.py and the test
+    --skip-run   do not run run_all.py
 """
 
 import json
@@ -26,7 +26,7 @@ from pathlib import Path
 ENV_NAME = "compmacro-project"
 HERE = Path(__file__).resolve().parent  # final_project/
 ROOT_FILES = HERE / "repo_root_files"  # what goes to the root of the repository
-NEEDED = ["numpy", "scipy", "matplotlib", "pytest", "pre_commit"]  # import names, for the case without conda
+NEEDED = ["numpy", "scipy", "matplotlib", "pre_commit"]  # import names, for the case without conda
 PIP_NAMES = {"pre_commit": "pre-commit"}
 
 results = []  # (step, ok, message)
@@ -171,11 +171,9 @@ def install_hook(python, root):
 
 
 def run_project(python, root):
-    say("\n5. run_all.py and the smoke test")
+    say("\n5. run_all.py")
     ok = run([*python, str(HERE / "run_all.py")], cwd=root)
     record("run_all.py", ok, "wrote output/" if ok else "failed, see the error above")
-    ok = run([*python, "-m", "pytest", "-q", str(HERE / "tests")], cwd=root)
-    record("smoke test", ok, "passed" if ok else "failed, see above")
 
 
 def main():

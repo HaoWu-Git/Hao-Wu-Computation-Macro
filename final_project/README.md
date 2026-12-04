@@ -17,9 +17,9 @@ sets. Then, in a terminal in the repository (in VS Code: Terminal, New Terminal)
 python final_project/setup_project.py
 ```
 
-It moves the repository-wide settings to the root of the repository (the pre-commit hooks, the black and pytest
+It moves the repository-wide settings to the root of the repository (the pre-commit hooks, the black
 settings, the VS Code settings, the check on GitHub), creates the conda environment `compmacro-project` from
-`environment.yml`, installs the pre-commit hook, and runs the project and the smoke test once. Each step says
+`environment.yml`, installs the pre-commit hook, and runs the project once. Each step says
 whether it worked and what to do if not; running it again is harmless. Then commit and push everything, and in
 VS Code select the interpreter `compmacro-project` (Ctrl+Shift+P, "Python: Select Interpreter").
 
@@ -32,7 +32,6 @@ From the root of the repository:
 ```
 conda activate compmacro-project
 python final_project/run_all.py      # every figure and table of the write-up, about 15 seconds
-pytest                               # the smoke test, about 2 seconds
 ```
 
 `run_all.py` writes `output/figures/wealth.pdf`, `output/tables/equilibrium.tex`, `output/tables/numbers.tex`
@@ -44,7 +43,7 @@ after the run. Nothing in `output/` is edited by hand.
 ```
 <your repository>/
 ├── .pre-commit-config.yaml      the hooks that run before every commit           ┐ moved here by
-├── pyproject.toml               settings of black (line length 110) and pytest   │ setup_project.py,
+├── pyproject.toml               settings of black (line length 110)              │ setup_project.py,
 ├── .vscode/                     format on save                                   │ they apply to the
 ├── .github/workflows/           the check on GitHub, after every push            ┘ whole repository
 ├── (your problem sets)
@@ -60,8 +59,6 @@ after the run. Nothing in `output/` is edited by hand.
     │   ├── simulation.py        the Monte Carlo panel, with the seed as an argument
     │   ├── equilibrium.py       one wrapper for Huggett and Aiyagari
     │   └── figures.py           writes the figures and the .tex tables
-    ├── tests/
-    │   └── test_smoke.py        one number you know: r* = 2.53 percent
     ├── output/                  written by run_all.py, never edited
     │   ├── figures/
     │   └── tables/
@@ -81,12 +78,12 @@ with the Black Formatter extension, so the hook rarely has anything left to do. 
 
 ## The check on GitHub
 
-After every push that touches the project, GitHub runs it on a clean machine (`.github/workflows/`): the hooks on
-every file of `final_project/`, `run_all.py` from scratch in the environment of `environment.yml`, the smoke
-test, and `pdflatex` on the write-up. The result is the tick or the cross next to your commit, and the Actions
-tab of your repository shows the details. A green tick means your project reproduces on a machine that is not
-yours. A yellow warning means the tables you committed differ from those the code produces now: run `run_all.py`,
-compile the write-up, commit both. Each run keeps the reproduced `output/` and write-up for download (Artifacts).
+After every push that changes the project, GitHub runs `run_all.py` from scratch on a clean machine, with the
+environment of `environment.yml` (`.github/workflows/`). That is all it checks: does the project reproduce on a
+computer that is not yours? The result is the tick or the cross next to your commit, and the Actions tab of your
+repository shows the details. A red cross means `run_all.py` stopped with an error there: open the run, read the
+error, fix it. Each run keeps the reproduced `output/` for download (Artifacts). Formatting and the
+write-up are your own business: the hook formats on every commit, `pdflatex` you run yourself.
 
 ## Reproducibility
 
