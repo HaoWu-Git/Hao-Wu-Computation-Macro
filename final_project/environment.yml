@@ -1,16 +1,15 @@
-# The pinned environment of the project. setup_project.py creates it (conda env create -f environment.yml).
-# Add a package here (one line), then: conda env update -f final_project/environment.yml --prune. Commit this file.
-# Before you submit, the exact versions you used: conda env export --from-history
 name: compmacro-project
 channels:
   - conda-forge
+  - nodefaults
 dependencies:
   - python=3.12
-  - numpy=2.2.*
-  - scipy=1.15.*
-  - matplotlib=3.10.*
-  # tools, not needed to run the project, needed to work on it
-  - pytest
-  - black
-  - pre-commit
-  - jupyter  # notebooks for exploring only, the project runs without them
+  - numpy=2.2.6
+  - scipy=1.15.3
+  - matplotlib=3.10.3
+  - numba=0.61.2
+  - llvmlite=0.44.0
+  - threadpoolctl=3.6.0
+  - black=25.1.0
+  - pre-commit=4.2.0
+  - pytest=8.3.5

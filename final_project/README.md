@@ -1,106 +1,45 @@
-# Project title
+# Return Persistence and Illiquid Saving
 
-*Computational Macro (HWS 2026), University of Mannheim. Final project of: your name.*
+Hao Wu · Computational Macro (E8069) · University of Mannheim · HWS 2026
 
-**What this project does.** One paragraph: the model, the extension, the main result. The template solves the
-Aiyagari (1994) economy of session 6 with the methods of the course (endogenous grid method, Young's method,
-bisection on the interest rate) and reports the stationary equilibrium, the wealth distribution, and a Monte
-Carlo check with its standard error across seeds. Replace this paragraph and the code in `src/` with your own
-project and keep the structure.
+[Paper](writeup/project.pdf) · [LaTeX source](writeup/project.tex)
 
-## Set up, once
+## Question
 
-Unzip the template into your course repository, so that the folder `final_project/` sits next to your problem
-sets. Then, in a terminal in the repository (in VS Code: Terminal, New Terminal):
+In the IKC two-account model a household can trade bonds every year, but it has to wait for an opportunity to trade capital. I let the return on capital vary across households. Does it matter for saving whether a high return today predicts another high return next year?
 
-```
-python final_project/setup_project.py
-```
+I compare independent and persistent returns at fixed prices, holding the two possible returns and their long-run frequencies fixed. On the main grid, mean capital rises by 21.57% when persistence increases from zero to 0.6. Mean bonds rise by 23.88%, so the share of wealth in capital falls slightly. The size of the increase in capital depends on the upper limit of the grid (Figure 1).
 
-It moves the repository-wide settings to the root of the repository (the pre-commit hooks, the black
-settings, the VS Code settings, the check on GitHub), creates the conda environment `compmacro-project` from
-`environment.yml`, installs the pre-commit hook, and runs the project once. Each step says
-whether it worked and what to do if not; running it again is harmless. Then commit and push everything, and in
-VS Code select the interpreter `compmacro-project` (Ctrl+Shift+P, "Python: Select Interpreter").
+## Running the model
 
-On another computer, after cloning: `python final_project/setup_project.py` again.
+From the repository root, create the environment once and run the script.
 
-## How to run
-
-From the root of the repository:
-
-```
+```bash
+conda env create -f final_project/environment.yml
 conda activate compmacro-project
-python final_project/run_all.py      # every figure and table of the write-up, about 15 seconds
+python final_project/run_all.py
 ```
 
-`run_all.py` writes `output/figures/wealth.pdf`, `output/tables/equilibrium.tex`, `output/tables/numbers.tex`
-and `output/log.txt`. The write-up in `writeup/project.tex` includes these files, compile it with `pdflatex`
-after the run. Nothing in `output/` is edited by hand.
+If the course setup script has already created the environment, use `conda env update -n compmacro-project -f final_project/environment.yml` in place of the first command.
 
-## Structure
+A full run takes about three minutes on one CPU core. It solves three return processes on four grids and writes the results to [output](output). The distribution is computed by iteration, without simulating a panel.
 
+- `python final_project/run_all.py --quick` solves the first grid and plots the policies of adjusters who start with no capital. These files go to `output/quick/`.
+- `python final_project/run_all.py --pdf` runs the full experiment and compiles the paper with pdfLaTeX. To rebuild only the PDF, run `pdflatex project.tex` twice in `final_project/writeup/`.
+
+## Code and results
+
+The loop in [src/main.py](src/main.py) compares constant, independent and persistent returns. For a single economy, start with `solve` in [src/model.py](src/model.py). It sets up the grids, solves the household problem by EGM, constructs the asset transition matrix and finds the stationary distribution. In `hh.K[0, m, i, j]`, 0 denotes an adjuster, m indexes the joint shock, and i and j index opening capital and bonds.
+
+[moments.csv](output/moments.csv) contains one row per economy and grid, including the Euler errors. [effects.csv](output/effects.csv) reports the changes in holdings and the decomposition in equation (9). The zero-wealth check is in [benchmark.csv](output/benchmark.csv) and convergence statistics are in [log.txt](output/log.txt).
+
+[src/reporting.py](src/reporting.py) writes the [tables and values used in the text](output/tables) and [Figure 1](output/figures/persistence.pdf). To run the tests after a full run, use the following commands.
+
+```bash
+cd final_project
+python -m unittest discover -s src -v
 ```
-<your repository>/
-├── .pre-commit-config.yaml      the hooks that run before every commit           ┐ moved here by
-├── pyproject.toml               settings of black (line length 110)              │ setup_project.py,
-├── .vscode/                     format on save                                   │ they apply to the
-├── .github/workflows/           the check on GitHub, after every push            ┘ whole repository
-├── (your problem sets)
-└── final_project/
-    ├── README.md                what, how to run, how long, what comes out where
-    ├── setup_project.py         the setup above
-    ├── run_all.py               the launch file: every figure and table from scratch, every seed set here
-    ├── environment.yml          the pinned environment
-    ├── src/                     functions only, nothing runs on import
-    │   ├── model.py             parameters, grids, the income process
-    │   ├── household.py         the endogenous grid method
-    │   ├── aggregation.py       the lottery, the policy chain, the stationary distribution
-    │   ├── simulation.py        the Monte Carlo panel, with the seed as an argument
-    │   ├── equilibrium.py       one wrapper for Huggett and Aiyagari
-    │   └── figures.py           writes the figures and the .tex tables
-    ├── output/                  written by run_all.py, never edited
-    │   ├── figures/
-    │   └── tables/
-    ├── writeup/
-    │   └── project.tex          five to eight pages, \input and \includegraphics from output/
-    └── formatting_demo/         a badly formatted file, to see what black does (delete it in your project)
-```
-
-## Formatting, and the pre-commit hook
-
-The code is formatted with `black` (settings in `pyproject.toml`), and a git hook runs it before every commit so
-that nobody has to think about it. `setup_project.py` installed the hook. From now on `git commit` runs the hooks
-first. A hook that changed a file stops the commit and leaves the file formatted: `git add` it and commit again.
-Commits from GitHub Desktop or VS Code run the hooks too. In VS Code, the settings in `.vscode/` format on save
-with the Black Formatter extension, so the hook rarely has anything left to do. To see the formatter at work,
-`formatting_demo/README.md`.
-
-## The check on GitHub
-
-After every push that changes the project, GitHub runs `run_all.py` from scratch on a clean machine, with the
-environment of `environment.yml` (`.github/workflows/`). That is all it checks: does the project reproduce on a
-computer that is not yours? The result is the tick or the cross next to your commit, and the Actions tab of your
-repository shows the details. A red cross means `run_all.py` stopped with an error there: open the run, read the
-error, fix it. Each run keeps the reproduced `output/` for download (Artifacts). Formatting and the
-write-up are your own business: the hook formats on every commit, `pdflatex` you run yourself.
-
-## Reproducibility
-
-- **Environment:** `environment.yml` pins Python and the packages. Before you submit, record the exact versions
-  you used with `conda env export --from-history` and commit the file.
-- **Seeds:** every random number comes from a generator created from a seed in `run_all.py` (`SEEDS`), passed
-  as an argument. Simulated numbers are reported with their standard error across seeds.
-- **One command:** `python final_project/run_all.py` produces every file the write-up includes. The check on
-  GitHub runs exactly that on a clean machine after every push.
-
-## Checklist before you submit
-
-- [ ] the check on GitHub is green for your last commit
-- [ ] `writeup/project.pdf` is in the repository, compiled from the current `output/`, no retyped numbers
-- [ ] this README says what, how to run, how long, and what comes out where
-- [ ] the note on AI use below is filled in
 
 ## AI use
 
-Which tools, for what. The rule of the syllabus applies: you must be able to explain every line.
+[src/model.py](src/model.py) is mainly written by myself. AI helped refine the model, implement the experiment, and report. I have reviewed and understood every detail. 

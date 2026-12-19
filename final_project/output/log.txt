@@ -1,3 +1,14 @@
-Aiyagari: r* = 2.534 percent after 16 bisection steps, K* = 7.575
-simulation at r*: mean assets 7.553, s.e. over 5 seeds 0.026
-run_all.py finished in 3.3 s, numpy 2.5.3
+Consumption error at zero wealth = 0.00e+00
+  N      U       returns       EGM   Young    policy gap   distribution gap
+ 50    10000     constant      385    2505    7.95e-09     4.9678e-13
+ 50    10000     iid           390    2485    7.63e-09     4.9751e-13
+ 50    10000     persistent    395    2565    8.87e-09     4.9651e-13
+ 80    10000     constant      410    2562    9.68e-09     4.9871e-13
+ 80    10000     iid           410    2541    9.93e-09     4.9676e-13
+ 80    10000     persistent    375    2646    9.59e-09     4.9881e-13
+110    10000     constant      555    2609    8.91e-09     4.9829e-13
+110    10000     iid           545    2588    8.66e-09     4.9819e-13
+110    10000     persistent    380    2701    9.44e-09     4.9969e-13
+110   100000     constant      445    2804    8.67e-09     4.9746e-13
+110   100000     iid           445    2779    8.99e-09     4.9876e-13
+110   100000     persistent    410    2922    7.63e-09     4.9721e-13

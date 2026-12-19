@@ -1,65 +1,202 @@
-% The write-up: five to eight pages, four parts. Compile from this folder with pdflatex after `python run_all.py`
-% has written output/. Every figure and every number comes from output/, nothing is retyped.
+% Compile with pdfLaTeX twice, or use latexmk -pdf project.tex from writeup/.
+% Python writes all quantitative inputs to ../output/. No bibliography pass is needed.
 \documentclass[11pt,a4paper]{article}
-
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[a4paper,margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
+\usepackage{lmodern,amsmath,amssymb,microtype}
+\usepackage[a4paper,hmargin=28mm,top=25mm,bottom=26mm,footskip=12mm]{geometry}
+\usepackage{booktabs,graphicx,caption,titlesec}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Return Persistence and Illiquid Saving},
+  pdfauthor={Hao Wu},pdfsubject={Computational Macro, University of Mannheim, HWS 2026}}
+\input{../output/tables/numbers.tex}
 
-\input{../output/tables/numbers.tex}   % the macros \rstar, \Kstar, \Kcm, \Kgain, \bisectionsteps, written by run_all.py
-
-\title{Project title: what the project does, in one line}
-\author{Your name}
-\date{Computational Macro, University of Mannheim, HWS 2026}
+\pagestyle{plain}
+\linespread{1.115}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.25em}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\setlength{\skip\footins}{12pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.12}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{15pt plus 2pt minus 2pt}{7pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 2pt}{5pt}
+\captionsetup{font=small,labelfont=sc,labelsep=period,skip=6pt}
+\captionsetup[table]{position=top}
+\newcommand{\tabnotes}[1]{\par\vspace{4pt}\noindent
+  \begin{minipage}{\linewidth}\footnotesize\emph{Notes.} #1\end{minipage}\par}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\Cov}{Cov}
+\newcommand{\ikcfile}[2]{\href{https://github.com/shade-econ/ikc/blob/9f7ce9fb2d2f39e15933c3a7aeda97001a74bdf0/#1}{#2}}
+\raggedbottom
 
 \begin{document}
-\maketitle
+\begin{center}
+  {\fontsize{21}{26}\selectfont Return Persistence and Illiquid Saving\par}
+  \vspace{10pt}
+  {\large Hao Wu\par}
+  \vspace{3pt}
+  {\itshape University of Mannheim\par}
+  \vspace{3pt}
+  {\small Computational Macro, HWS 2026\par}
+\end{center}
 
-\section{The model}
+\section{The model}\label{sec:model}
+I study how return persistence affects household demand for illiquid capital at fixed prices. I use a constant return as a benchmark. In each of the two risky economies, half the households earn the high return each year. In one economy returns are independent over time. In the other, a household that earns the high return this year is more likely to earn it again next year. Because households must reinvest capital income between trades, a run of high returns can substantially increase their holdings before they next rebalance.
 
-The problem, the state, the Bellman equation, the parameters and where they come from. The template solves the
-Aiyagari (1994) economy of session 6: households with CRRA utility ($\gamma = 2$, $\beta = 0.96$) face
-idiosyncratic income risk on a Rouwenhorst chain with seven states ($\rho = 0.9$, $\sigma_\varepsilon = 0.2$) and
-a borrowing limit $a \geq 0$; a firm with $Y = K^\alpha L^{1 - \alpha}$ ($\alpha = 0.36$, $\delta = 0.08$) rents
-their savings as capital.
+\subsection{Preferences and timing}\label{sec:timing}
+A household starts the year with liquid bonds $b$ and illiquid capital $k$. It observes its productivity $h$ and the net return $r$ on inherited capital, then learns whether it can trade capital. The state just before the adjustment draw is $(b,k,h,r)$. I write $z=(h,r)$ and assume the two shocks evolve independently, so $P(z'\mid z)=\Phi(h'\mid h)\Gamma(r'\mid r)$.
+
+The household maximizes $\E_0\sum_{t=0}^\infty\beta^t u(x_t)$, where $x=c-d(h)$ and $u(x)=\log x$ for $\xi=1$. I set the labor term $d(h)$ and profit income $T(h)$ to zero. Thus $x=c$ and $\tilde y(h)=y(h)-d(h)+T(h)=\bar y h$. Productivity has unit mean and $\log h$ follows a stationary first-order autoregression with persistence $\rho_h$.
+
+\subsection{Budgets and Bellman equations}\label{sec:bellman}
+Households can trade bonds each year. The borrowing limit is $B=0$, so all feasible positions earn the same gross return $R(b)=R^b$. Capital trades at unit price. Resources before reinvestment, $m$, and resources after selling capital, $M$, are given by
 \begin{equation}
-    v(a, z) = \max_{a' \geq 0} \; u\bigl(w z + (1 + r) a - a'\bigr) + \beta \, \mathbb{E}\bigl[v(a', z') \mid z\bigr].
+ m=R(b)b+rk+\tilde y(h),\qquad M=m+k .
+ \label{eq:resources}
+\end{equation}
+With probability $\lambda$ the household can rebalance, subject to $x^a+b'+k'=M$. Otherwise, the entire payoff on capital stays in the account, so $k'=(1+r)k$ and $x^n+b'=m-rk$. A high return then increases next year's capital without relaxing today's cash constraint. Adjustment opportunities are independent over time and of both shocks.
+
+Write $J(b',k'\mid z)=\beta\,\E[W(b',k',z')\mid z]$ for the discounted continuation value. Requiring $x>0$ in both cases, the household solves
+\begin{subequations}\label{eq:bellman}
+\begin{align}
+ V^a(b,k,z)&=\max_{b'\ge B,\,k'\ge0}
+ \bigl\{u(M-b'-k')+J(b',k'\mid z)\bigr\}, \label{eq:adjust}\\
+ V^n(b,k,z)&=\max_{b'\ge B}
+ \bigl\{u(m-rk-b')+J(b',(1+r)k\mid z)\bigr\}. \label{eq:locked}
+\end{align}
+\end{subequations}
+The value of the portfolio before the adjustment draw is
+\begin{equation}
+ W(b,k,z)=\lambda V^a(b,k,z)+(1-\lambda)V^n(b,k,z).
+ \label{eq:exante}
 \end{equation}
 
-\section{The method}
+\newpage
+\subsection{Idiosyncratic returns and calibration}\label{sec:calibration}
+Capital pays $\bar r$ in the constant-return benchmark. In the two risky economies the net return is either $r_L=\bar r(1-\delta)$ or $r_H=\bar r(1+\delta)$. Ordering the states from low to high gives
+\begin{equation}
+ \Gamma=\frac{1}{2}
+ \begin{pmatrix}1+\rho_r&1-\rho_r\\1-\rho_r&1+\rho_r\end{pmatrix},
+ \qquad \E[r'\mid r]=\bar r+\rho_r(r-\bar r).
+ \label{eq:transition}
+\end{equation}
+The stationary probabilities are equal for any $\rho_r$ considered here. I set $\delta=\DeltaR$, giving annual returns of \LowRate{} and \HighRate{}. Both risky economies therefore have mean $\bar r$ and variance $(\bar r\delta)^2$.
 
-Which of the methods of the course you use and why this one, grids, tolerances, and the accuracy check you ran.
-The template uses the endogenous grid method on $200$ quadratically spaced asset grid points, Young's method
-for the stationary distribution, and bisection on the interest rate; the inner tolerances ($10^{-8}$ on the
-policy, $10^{-12}$ on the distribution) sit below the outer one ($10^{-6}$ on $r$). The accuracy check is the
-Monte Carlo simulation of Table~\ref{tab:equilibrium}: its mean lies within two standard errors of Young's.
+With independent draws, a household expects \MeanRate{} next year regardless of its current return. At $\rho_r=\RhoP$, the probability of drawing the same rate again is \Stay{}. Next year's expected return is then \ExpHigh{} after $r_H$ and \ExpLow{} after $r_L$.
 
-\section{Results}
-
-The figures and tables from \texttt{output/}, and what they say. The equilibrium interest rate is
-$r^* = \rstar$~percent after \bisectionsteps{} bisection steps, the capital stock $K^* = \Kstar$ against
-$\Kcm$ under complete markets: precautionary saving raises capital by \Kgain~percent.
-
-\begin{table}[h]
-    \centering
-    \caption{The stationary equilibrium of the baseline economy}
-    \label{tab:equilibrium}
-    \input{../output/tables/equilibrium.tex}
+\begin{table}[!ht]
+\centering\small
+\caption{Annual calibration and return process}\label{tab:parameters}
+\input{../output/tables/parameters.tex}
+\tabnotes{The HA-two entry in \ikcfile{intermediates/solved_params.json}{\texttt{solved\_params.json}} gives $\beta$, $\lambda$, and $\bar y$. The other baseline values come from \ikcfile{base/calibration.py}{\texttt{calibration.py}} and \ikcfile{models/models_heterogeneous.py}{\texttt{rates\_twoasset}} in the \href{https://github.com/shade-econ/ikc}{IKC replication package}, revision \texttt{\RevShort}. The standard deviation of log earnings is unconditional.}
 \end{table}
 
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=\textwidth]{../output/figures/wealth.pdf}
-    \caption{The wealth distribution at $r^*$ (left) and its Lorenz curve (right).}
-    \label{fig:wealth}
+\noindent At the adjustment probability in Table~\ref{tab:parameters}, households wait $1/\lambda=\WaitYears$ years on average between opportunities to trade capital. Bonds earn $R^b-1=\SafeRate$ but can cover a shortfall in earnings in any year. The experiments vary only $\delta$ and $\rho_r$.
+
+\section{The method}\label{sec:method}
+\subsection{Endogenous grid method}\label{sec:egm}
+I iterate on the marginal values of bonds and capital, $W_b$ and $W_k$. For each candidate portfolio $(b',k')$ and current shock $z$, the first step is to compute
+\begin{equation}
+ J_i(b',k'\mid z)=\beta\sum_{z'} P(z'\mid z)\,W_i(b',k',z'),
+ \qquad i\in\{b,k\}.
+ \label{eq:marginal}
+\end{equation}
+For a freely chosen asset, $J_i=1/x$ if $i'>0$ and $J_i\leq 1/x$ at zero. I use these conditions to solve first for the portfolio split at a given level of saving and then for saving at a given level of resources. These two one-dimensional inversions let me avoid searching over all pairs $(b',k')$ at each state.
+
+\newpage
+\noindent For adjusters, fixing $s=b'+k'$ leaves consumption unchanged as the portfolio mix varies. An interior split equates $J_b$ and $J_k$. At each grid point for $k'$ I interpolate in $b'$ to find the zero of $1/J_b-1/J_k$. This gives $s$ as a function of $k'$. I invert the relation, restrict $k'(s)$ to $[0,s]$, and set $b'(s)=s-k'(s)$. At this split, $x^a=\min\{1/J_b,1/J_k\}$. Interpolating on the endogenous grid $s+x^a$ gives the saving rule at $M$.
+
+For non-adjusters, $k'=(1+r)k$ is fixed. I set $x^n=1/J_b$ at each candidate $b'$ and interpolate the bond rule on $b'+x^n$ at $m-rk$. Below the first endogenous grid point I impose $s=0$ for adjusters and $b'=0$ for non-adjusters. The update of $W_b$ and $W_k$ in~\eqref{eq:exante} uses the probability-weighted average of the envelope derivatives
+\begin{equation}
+ V_b^j=R^b/x^j\quad(j=a,n),\qquad
+ V_k^a=(1+r)/x^a,\qquad V_k^n=(1+r)J_k .
+ \label{eq:envelopes}
+\end{equation}
+
+\subsection{Discretization and convergence}\label{sec:grids}
+I discretize log productivity with an \NIncome-state Rouwenhorst chain. Each asset grid has $N$ points $g_j=\exp(\exp(v_j)-1)-1$, with $v_j$ equally spaced from zero to $\log(1+\log(1+U))$. This places more points near the borrowing constraint. The main grid has $N=\NGrid$ and $U=\text{\UpperGrid}$. Every fifth iteration I compare the policies for $x$, $b'$ and $k'$ with the preceding iterate and stop when the largest absolute change across states and branches falls below $\TolPolicy$.
+
+I extrapolate linearly above the last node when solving for household policies. I start the forward iteration at zero wealth with stationary shock probabilities. At this stage I project choices outside the grid onto its boundary and allocate mass to neighboring nodes with bilinear weights. I average the two branches with weights $\lambda$ and $1-\lambda$, apply $P^\top$, and stop when the one-step $L^1$ change in the distribution falls below $\TolDist$.
+
+\subsection{Accuracy of the solution}\label{sec:accuracy}
+With constant income and returns, $\beta\max\{1+\bar r,R^b\}=\BetaHigh<1$. A household starting at zero wealth optimally consumes its income each year. The solver recovers $x=\bar y=\ExactX$ and leaves all mass at zero.
+
+For persistent returns on the main grid, I use a separate bilinear interpolator to evaluate $Q_i=xJ_i$ at the unprojected choices. The Euler error is $|Q_i-1|$ for $i'>10^{-10}$ and $\max\{Q_i-1,0\}$ otherwise. For non-adjusters only the bond condition applies.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Relative Euler errors in the persistent economy}\label{tab:errors}
+\input{../output/tables/errors.tex}
+\tabnotes{The window includes every $(h,r)$ and requires both unprojected choices to lie in $[0,U]$. It covers at least \MinCoverage{} of stationary mass. Means and percentiles use stationary weights within the window. The maximum includes all nodes in the window.}
+\end{table}
+
+\noindent The 95th percentile error for bonds rises from \LockTail{} between trades to \ErrTail{} on adjustment dates, when the solver also interpolates the split between bonds and capital.
+
+\newpage
+\section{The results}\label{sec:results}
+\subsection{Stationary holdings and portfolio shares}\label{sec:holdings}
+Introducing independent return risk reduces mean capital holdings by \RiskDrop{} relative to the constant-return benchmark. Keeping $r_L$ and $r_H$ fixed and increasing $\rho_r$ from zero to \RhoP{} raises mean holdings by \MainGap{} relative to independent draws.
+
+Table~\ref{tab:means} reports means under the stationary distribution $D$ before the adjustment draw. Mean opening balances are $\bar b=\E_D[b]$ and $\bar k=\E_D[k]$. Mean consumption also averages over the draw, so $\bar x=\E_D[\lambda x^a+(1-\lambda)x^n]$.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Stationary holdings, consumption, and returns at fixed prices}\label{tab:means}
+\input{../output/tables/levels.tex}
+\tabnotes{Quantities are in model units. The capital share divides aggregate capital by aggregate wealth. The last column weights the net return $r$ by opening capital $k$.}
+\end{table}
+
+\noindent The bond return is the same in all three economies, yet the largest proportional response to persistence is in bonds. Mean bond holdings rise by \Bgap{}, slightly more than mean capital holdings. This explains why the share of wealth invested in capital falls from \ShareI{} to \ShareP{} even as households accumulate more capital.
+
+\subsection{Sensitivity to the asset grid}\label{sec:sensitivity}
+With $U=\text{\SmallCap}$, both estimates of mean capital fall as the grid gets finer (Figure~\ref{fig:grids}). The gap between them changes little, from \FirstGap{} at $N=\FirstN$ to \SmallGap{} at $N=\NGrid$.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.94\linewidth]{../output/figures/persistence.pdf}
+\caption{Mean capital holdings under independent and persistent returns}\label{fig:grids}
+\tabnotes{Each line connects estimates on the same grid. $N$ is the number of nodes per asset and $U$ the upper bound. The last column gives the change relative to independent returns.}
 \end{figure}
 
-\section{What next}
+\noindent Changing the upper bound has a larger effect. At $N=\NGrid$, raising $U$ to \UpperGrid{} widens the gap to \ShortGap{}. Because the interior nodes move with $U$, I cannot attribute the full change to the treatment of the upper tail.
 
-What the extension cannot answer yet, and what it would take, in a few sentences.
+\newpage
+\subsection{Compounding and the distribution of capital}\label{sec:mechanism}
+Consider one unit of capital held for two years without adjustment. Drawing the initial return from its stationary distribution gives an expected terminal value of
+\begin{equation}
+ \E[(1+r_t)(1+r_{t+1})]=(1+\bar r)^2+\rho_r(\bar r\delta)^2 .
+ \label{eq:compound}
+\end{equation}
+The extra payoff is the covariance of consecutive returns. After a high draw, the household enters the second year with more capital precisely when its expected return is high. After a low draw, it earns the lower expected return on a smaller balance.
 
+In the cross section, the relevant covariance is between the current return and inherited capital. It is zero under independent draws. With persistence, $\Cov_D(r,k)=\Covar$. Households earning $r_H$ account for half the population but own more than half the capital. The mean return across households remains \MeanRate{}, whereas the return per unit of capital is
+\begin{equation}
+ r^w=\frac{\E_D[rk]}{\bar k}
+      =\bar r+\frac{\Cov_D(r,k)}{\bar k}=\RateW .
+ \label{eq:rate}
+\end{equation}
+
+\subsection{Accounting for the change in capital holdings}\label{sec:accounting}
+Let $\bar k^a$ be adjusters' mean choice of $k'$ before projection and $L_k$ the mean capital lost to projection across both branches. At stationarity, mean capital after projection must equal opening capital $\bar k$. Substituting $k'=(1+r)k$ for non-adjusters and collecting terms gives
+\begin{equation}
+ \underbrace{[1-(1-\lambda)(1+\bar r)]}_{H}\,\bar k
+  =\lambda\bar k^a+(1-\lambda)\Cov_D(r,k)-L_k .
+ \label{eq:accounting}
+\end{equation}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Decomposition of the difference in mean capital holdings}\label{tab:accounting}
+\input{../output/tables/accounting.tex}
+\tabnotes{The last column reports the change in each term on the right of equation~\eqref{eq:accounting}, persistent minus independent, divided by $H$. Rates enter the covariance as decimals.}
+\end{table}
+
+\noindent Most of the difference in Table~\ref{tab:accounting} comes from adjusters. Even with the same saving rule, a household arriving at its next trade with more wealth may choose to hold more capital. The first row therefore combines a change in policy with a change in the distribution of wealth at adjustment dates.
+
+\section{What I would do next}\label{sec:next}
+I would evaluate the two capital policy functions for adjusters at each $(b,k,h,r)$ and average their difference under the stationary distribution with independent returns. This would isolate the change in desired capital at a common distribution of portfolios and shocks. I would then extend the grids above $U$ while keeping all existing nodes fixed to see how much the upper tail affects the estimate.
 \end{document}
